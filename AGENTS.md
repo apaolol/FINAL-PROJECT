@@ -1,11 +1,11 @@
 # DS314 Final Project
 
-Build the DS314 chatbot for **SDG 8 — Decent Work and Economic Growth**. The team has selected SDG 8. The Philippine first-time jobseeker assistant in [TASKS.md](TASKS.md) is a proposed scope. Use any scope or branding the team has already decided on.
+Build the DS314 chatbot for **SDG 8 — Decent Work and Economic Growth**. The team has selected SDG 8. The Philippine first-time jobseeker assistant in [Task 01](tasks/01-project-definition.md) is a proposed scope. Use any scope or branding the team has already decided on.
 
 ## Where to work
 
 - Use `FINAL PROJECT/` as the implementation root. Build on the official starter in [Final Project Resources](<../Final Project Resources/>). Keep `main.py` and `requirements.txt` at the app root so it can become the root of the team’s GitHub repository for Render.
-- Follow the [assignment brief](<../Final Project Resources/[DS314] Final Project Instructions.pdf>) for requirements and grading. Use [TASKS.md](TASKS.md) to track work, verification, decisions, and partner contributions. [KICKOFF_PROMPT.md](KICKOFF_PROMPT.md) is the handoff prompt for a new implementation chat.
+- Follow the [assignment brief](<../Final Project Resources/[DS314] Final Project Instructions.pdf>) for requirements and grading. Use the [task index](TASKS.md) to find the individual task files. Record ownership, status, dated decisions, verification, and partner contributions in each task’s logbook. [KICKOFF_PROMPT.md](KICKOFF_PROMPT.md) is the handoff prompt for a new implementation chat.
 - Treat the course folders as references. Keep reference originals intact. Look for relevant lessons, labs, starter code, diagrams, and examples before adding a new dependency or pattern. Installed environments, caches, and generated indexes or database snapshots can be skipped during the source review.
 - Record the team’s decisions and changes to the starter as you go. Never put API keys, passwords, personal data, or private transcripts into tracked files or submission materials.
 
