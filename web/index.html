@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11352b">
+  <meta name="description" content="Test a food business idea in Cagayan de Oro with local evidence and your own numbers.">
+  <title>Timpla CDO | Food business idea scout</title>
+  <link rel="icon" type="image/png" href="/web/mark.png">
+  <link rel="preload" href="/web/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/web/style.css">
+  <script src="/web/chat.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#message">Skip to message</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="brand" href="/" aria-label="Timpla CDO home">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-wash"></span>
+          <span class="brand-bowl"></span>
+        </span>
+        <span>Timpla <span class="brand-place">CDO</span></span>
+      </a>
+      <button id="reset" class="secondary" type="button" disabled>New conversation</button>
+    </div>
+  </header>
+  <main class="frame workspace">
+    <svg class="workspace-watermark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <path d="M22 46h56c-1 19-12 33-28 33S23 65 22 46Z M54 46l14-25"/>
+      <circle cx="35" cy="32" r="7"/>
+    </svg>
+    <section class="conversation" aria-labelledby="title">
+      <div class="welcome">
+        <h1 id="title"><span>Test your</span> <span>food idea<span class="title-period">.</span></span></h1>
+        <p class="intro">Scout a spot in Cagayan de Oro, check what’s on local menus, and work out how many orders you need to break even.</p>
+      </div>
+      <div id="transcript" role="log" aria-label="Conversation"></div>
+      <form id="chat-form">
+        <label for="message">Your message</label>
+        <textarea id="message" name="message" rows="2" maxlength="1500" autocomplete="off" placeholder="What are you thinking of selling?" required></textarea>
+        <div class="composer-actions">
+          <p id="request-status" role="status"></p>
+          <button id="send" type="submit" disabled>
+            <span class="send-label">Send message</span>
+            <span class="send-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+        </div>
+        <p id="request-error" role="alert"></p>
+        <noscript><p>Enable JavaScript to use the chat.</p></noscript>
+      </form>
+      <section class="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Example questions</h2>
+        <ul class="starters">
+          <li><button type="button" data-prompt="I saw matcha burgers in Manila. Is this idea worth testing in CDO? My pilot budget is PHP 3,000.">Scout a matcha burger idea</button></li>
+          <li><button type="button" data-prompt="Compare the 2024 population of Carmen and Balulang.">Compare two barangays</button></li>
+          <li><button type="button" data-prompt="Compare CDO food-service permits in 2018 and 2022.">Check food-service permits</button></li>
+          <li><button type="button" data-prompt="Compare CDO rice inflation in 2026.">Check local rice inflation</button></li>
+          <li><button type="button" data-prompt="Estimate break-even. Selling price PHP 160, unit cost PHP 95, fixed costs PHP 2,500 per event.">Estimate break-even</button></li>
+        </ul>
+      </section>
+    </section>
+    <aside class="brief" aria-label="Planning notes and data coverage">
+      <section aria-labelledby="brief-title">
+        <h2 id="brief-title">Your plan</h2>
+        <dl>
+          <div><dt>Idea</dt><dd id="brief-idea">Add a product idea</dd></div>
+          <div><dt>Location</dt><dd id="brief-location">Cagayan de Oro</dd></div>
+          <div><dt>Budget</dt><dd id="brief-budget">Add a pilot budget</dd></div>
+        </dl>
+        <p class="note">A new conversation clears these details.</p>
+      </section>
+      <section class="coverage" aria-labelledby="coverage-title">
+        <h2 id="coverage-title">Data coverage</h2>
+        <ul>
+          <li>2024 census counts for all 80 CDO barangays</li>
+          <li>Historical CDO permits and regional food-service figures</li>
+          <li>CDO food, restaurant, rice, and vegetable inflation</li>
+          <li>A dated sample of local menus</li>
+        </ul>
+        <p class="note">To measure demand, test whether people will pay.</p>
+        <p id="mode" class="mode" role="status">Connecting…</p>
+      </section>
+    </aside>
+  </main>
+  <footer class="frame site-footer">
+    <p>DS314 Generative AI <span>·</span> SDG 8</p>
+  </footer>
+</body>
+</html>

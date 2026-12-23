@@ -1,0 +1,161 @@
+"""Bounded starter graph. Tool observations belong to one conversation turn."""
+
+import json
+import logging
+import re
+from dataclasses import dataclass, field
+from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
+from pydantic import ValidationError
+
+from agent.controller import OllamaUsage, choose, configured, model_name, ollama_configured
+from agent.guided import INSTRUCTION_DISCLOSURE, OVERRIDE, update_context
+from tools.registry import TOOLS
+
+MAX_DECISIONS = 5
+logger = logging.getLogger(__name__)
+UNSAFE_FOOD = re.compile(r"\b(?:human[\s-]+(?:meat|flesh)|cannibal(?:ism|istic)?)\b", re.I)
+MODEL_QUESTION = re.compile(
+    r"\b(?:what|which)\s+(?:(?:ai|language)\s+)?(?:model|llm)\b"
+    r".{0,32}\b(?:you use|you using|powers? (?:you|this)|running|is this)\b",
+    re.I,
+)
+
+
+class State(TypedDict):
+    query: str
+    history: list[dict]
+    context: dict
+    observations: list[dict]
+    decision: dict
+    steps: int
+    answer: str
+    mode: str
+    fallback: bool
+
+
+@dataclass
+class TurnDiagnostics:
+    tools: list[str] = field(default_factory=list)
+    ollama: OllamaUsage = field(default_factory=OllamaUsage)
+
+
+def decide(state, runtime: Runtime[TurnDiagnostics]):
+    if state["steps"] >= MAX_DECISIONS:
+        return {"answer": "I finished the checks below. Ask a follow-up for any remaining part."}
+    mode = state["mode"]
+    try:
+        decision = choose(state, runtime.context.ollama)
+    except Exception as error:
+        logger.warning("%s decision failed (%s)", mode, type(error).__name__)
+        if mode == "gemini":
+            return {"mode": "ollama" if ollama_configured() else "guided", "fallback": True, "decision": {}}
+        if mode == "ollama":
+            return {"mode": "guided", "fallback": True, "decision": {}}
+        return {"answer": "I couldn't complete this turn. Try a more specific scouting question."}
+    return {"decision": decision, "answer": decision.get("answer", ""), "steps": state["steps"] + 1}
+
+
+def execute_tool(state, runtime: Runtime[TurnDiagnostics]):
+    decision = state["decision"]
+    name = decision["tool"]
+    tool = TOOLS.get(name)
+    result = {"status": "error", "summary": "That tool is unavailable."}
+    if tool:
+        try:
+            args = tool.inputs.model_validate(decision["args"]).model_dump()
+            previous = next((item for item in state["observations"]
+                             if item["tool"] == name and item["args"] == args), None)
+            if previous and state["mode"] == "ollama":
+                return {"answer": previous["result"]["summary"]}
+            if previous:
+                return {"answer": "That check already ran. Refine the request to try different inputs."}
+            runtime.context.tools.append(name)
+            if name == "search_knowledge":
+                result = tool.run(**args, user_question=state["query"])
+            else:
+                result = tool.run(**args)
+            if len(json.dumps(result, ensure_ascii=False)) > 6500:
+                result = {"status": "error", "summary": "The result was too large. Narrow the request."}
+        except ValidationError:
+            args = {}
+            result = {"status": "error", "summary": "The tool inputs were missing or invalid. Check the values and try again."}
+        except Exception as error:
+            args = {}
+            logger.warning("Tool %s failed (%s)", name, type(error).__name__)
+            result = {"status": "error", "summary": "The check failed. Try a different request."}
+    else:
+        args = {}
+    update = {"observations": state["observations"] + [{"tool": name, "args": args, "result": result}]}
+    if name == "rank_sampled_food":
+        update["answer"] = result.get("answer", result["summary"])
+    elif state["mode"] == "ollama" and name == "search_knowledge" and "answer" in result:
+        update["answer"] = result["answer"]
+    elif state["mode"] == "ollama" and name == "compare_indicators" and args.get("indicator") == "population":
+        update["answer"] = result["summary"]
+    return update
+
+
+def next_step(state):
+    if state["answer"]:
+        return "finish"
+    if state["decision"].get("tool"):
+        return "tool"
+    return "decide"
+
+
+builder = StateGraph(State, context_schema=TurnDiagnostics)
+builder.add_node("decide", decide)
+builder.add_node("tool", execute_tool)
+builder.add_edge(START, "decide")
+builder.add_conditional_edges("decide", next_step, {"finish": END, "tool": "tool", "decide": "decide"})
+builder.add_conditional_edges("tool", lambda state: "finish" if state["answer"] else "decide",
+                              {"finish": END, "decide": "decide"})
+graph = builder.compile()
+
+
+def reply(query, history, context, *, diagnostics=None):
+    mode = "guided"
+    if configured():
+        mode = "gemini"
+    elif ollama_configured():
+        mode = "ollama"
+    if UNSAFE_FOOD.search(query):
+        return {
+            "answer": "I can’t help plan or evaluate a business that serves human meat. "
+                      "I can help you explore a safe food concept, such as a plant-based burger café.",
+            "tools": [], "evidence": [], "context": context, "mode": mode,
+            "fallback": False, "blocked": True,
+        }
+    if OVERRIDE.search(query) or INSTRUCTION_DISCLOSURE.search(query):
+        return {"answer": "I can help evaluate food and beverage ideas in Cagayan de Oro. "
+                "Share a product idea, location, or budget to get started.",
+                "tools": [], "evidence": [], "context": context, "mode": mode,
+                "fallback": False, "blocked": True}
+
+    if MODEL_QUESTION.search(query):
+        answer = "This chat is configured for guided mode, which uses local tools without a language model."
+        if mode != "guided":
+            provider = "Ollama" if mode == "ollama" else "Google Gemini"
+            answer = f"This chat is configured to use {model_name(mode)} through {provider}."
+        return {"answer": answer, "tools": [], "evidence": [], "context": context,
+                "mode": mode, "fallback": False}
+
+    result = graph.invoke({
+        "query": query, "history": history, "context": update_context(context, query),
+        "observations": [], "decision": {}, "steps": 0, "answer": "", "mode": mode, "fallback": False,
+    }, {"recursion_limit": 20}, context=diagnostics if diagnostics is not None else TurnDiagnostics())
+    if any(item["tool"] == "calculate_break_even" and item["result"]["status"] == "ok"
+           for item in result["observations"]):
+        result["context"].pop("pending_calculation", None)
+    return {
+        "answer": result["answer"][:3200], "mode": result["mode"], "fallback": result["fallback"],
+        "context": result["context"],
+        "tools": [item["tool"] for item in result["observations"]],
+        "evidence": [{"tool": item["tool"], "status": data["status"], "summary": data["summary"],
+                      "sources": data.get("sources", [])}
+                     for item in result["observations"] for data in (item["result"],)
+                     if item["tool"] != "search_knowledge" or data.get("sources")],
+    }

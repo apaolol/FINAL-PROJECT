@@ -1,0 +1,197 @@
+[
+  {
+    "source": "clup-site-expansion",
+    "tags": "commercial site selection parking mixed use zoning expansion lease nearby vacant space storefront",
+    "text": "The trade analysis treats parking and space to expand as separate site constraints. It proposes mixed-use development and redevelopment as planning responses. Check the zoning and actual expansion options of a prospective premises before relying on the plan."
+  },
+  {
+    "source": "clup-pedestrian-access",
+    "tags": "pedestrian walking walkability sidewalks crosswalks lighting access public markets foot traffic market stalls",
+    "text": "The city identifies gaps in pedestrian infrastructure around public markets. Sidewalk continuity, safe crossings, and lighting are useful things to observe when choosing a spot that depends on walk-in customers."
+  },
+  {
+    "source": "clup-commercial-waste",
+    "tags": "waste recycling garbage commercial food packaging refuse resources cities sustainability",
+    "text": "The trade analysis identifies waste handling and resource use as challenges for commercial areas. The plan discusses actions such as waste reduction and recycling. A food outlet should check what collection and disposal services are available at the chosen site."
+  },
+  {
+    "source": "clup-incentive-planning",
+    "tags": "investment incentives code LIIC ordinance updates business qualification local approvals",
+    "text": "The land-use plan records an update to the Local Investment and Incentives Code as a planning item. Use this page as background and confirm the current code and eligibility with the city before assuming any incentive applies."
+  },
+  {
+    "source": "clup-food-manufacturing",
+    "tags": "food processing agribusiness manufacturing co-packer commissary industry production supplier employment",
+    "text": "The industrial profile lists food processing and agribusiness among the activities operating in CDO alongside other industries. The profile is citywide and gives background on the sector. It does not list available co-packers or their current capacity."
+  },
+  {
+    "source": "clup-site-utilities",
+    "tags": "water supply utilities drainage wastewater solid waste sanitation production premises site planning",
+    "text": "The city’s sanitation plan treats water supply, wastewater and drainage, solid waste, excreta disposal, and water quality as distinct planning areas. When assessing a kitchen site, confirm the services actually available at the premises."
+  },
+  {
+    "source": "clup-food-logistics",
+    "tags": "food supply chain packaging preservation local suppliers procurement transport processors storage food sourcing",
+    "text": "The city plan discusses processing facilities and transport as ways to improve links between local producers and wider markets. It also identifies preservation and packaging as development priorities. Confirm actual suppliers, lead times, and delivery terms before committing."
+  },
+  {
+    "source": "clup-local-crops",
+    "tags": "ingredients local crops sourcing banana mango corn coconut root crops suppliers Tignapoloan farm",
+    "text": "The agricultural profile identifies banana, mango, and corn among the largest local crops by production volume during the reference period. That is a starting point for scouting ingredients. Current prices, seasonal availability, and available supplier volumes require separate checks."
+  },
+  {
+    "source": "clup-fishery-sourcing",
+    "tags": "seafood sourcing fisheries fish marine brackish inland aquaculture Bonbon suppliers fishing",
+    "text": "The city plan reports marine, brackish, and inland fish production separately. It identifies the Bonbon estuary as a brackish fishing area in the inventory. The table describes historical production, with no retail price or current delivery information."
+  },
+  {
+    "source": "clup-farm-roads",
+    "tags": "farm to market roads produce sourcing logistics route delivery delays transportation supply",
+    "text": "The plan describes farm-to-market roads as connections between producers and buyers. It also discusses rights-of-way delays in road development. Check actual travel time and wet-season access when planning a collection route."
+  },
+  {
+    "source": "clup-postharvest",
+    "tags": "postharvest processing drying milling corn cassava equipment supply shared agricultural facilities",
+    "text": "The city’s agricultural inventory lists support equipment such as milling, cassava processing, and drying facilities. It notes that some facilities need repairs or replacement parts. Verify current operation, access, and capacity before using one in a production plan."
+  },
+  {
+    "source": "rset-visitor-context",
+    "tags": "tourist tourism visitor arrivals visitors CDO Iligan travel customer segment overnight demand",
+    "text": "The PSA regional yearbook’s tourism chapter reports CDO as the location with the most recorded visitor arrivals in the region in 2024. The series comes from the Department of Tourism. It measures recorded arrivals, while food purchases and traffic at a specific site require separate evidence."
+  },
+  {
+    "source": "rset-hotel-occupancy",
+    "tags": "hotel occupancy tourism visitors stays accommodation benchmark season lodging travel",
+    "text": "The yearbook publishes average hotel occupancy for Cagayan de Oro and other locations. Hotel occupancy describes accommodation use, while restaurant traffic and event-day demand require different evidence. Check the reference year and the table’s geography."
+  },
+  {
+    "source": "rset-tourism-accreditation",
+    "tags": "tourism accreditation DOT hotels restaurants establishment inventory regional employment directory",
+    "text": "The yearbook’s room and employment tables use Department of Tourism accreditation data. The publication notes that accreditation is voluntary and groups restaurants with other activities in its employment table. The accreditation figures do not measure all restaurants."
+  },
+  {
+    "source": "dti-negosyo-directory",
+    "tags": "Negosyo Center near me locate nearest DTI directory branch contact entrepreneur help",
+    "text": "The DTI guide directs users to the Negosyo Center directory or to a DTI regional or provincial office to find a center. Use the directory to confirm the nearest location and its current schedule."
+  },
+  {
+    "source": "dti-negosyo-services",
+    "tags": "Negosyo DTI mentoring coaching counseling product development trade fairs buyer matching financing facilitation MSME marketing",
+    "text": "The DTI guide describes advisory sessions and mentoring, training, and market support. It gives examples such as product development, trade-fair assistance, and introductions to buyers or financing institutions. Ask the center which services are currently offered."
+  },
+  {
+    "source": "clup-public-markets",
+    "tags": "public market markets vendor stall Cogon Carmen Puerto Agora Lapasan Bulua Lumbia terminal local selling site",
+    "text": "The city plan’s inventory identifies public markets in Cogon, Carmen, Puerto, Lapasan (Agora), Bulua (East–West terminal), and Lumbia. The entries help narrow down places to visit. They do not give stall availability, current rent, or customer traffic."
+  },
+  {
+    "source": "clup-shopping-areas",
+    "tags": "mall malls shopping center retail commercial complex storefront Iponan Carmen Bulua Kauswagan Puerto Lapasan",
+    "text": "The inventory identifies shopping and commercial sites in several neighborhoods, including Carmen, Bulua, Iponan, Puerto, and Kauswagan. A listed site can serve as a starting point for scouting, while leasing terms, catchment, and current footfall need separate checks."
+  },
+  {
+    "source": "clup-declared-floor-space",
+    "tags": "commercial floor space land usage registration master list measurement estimated barangay historical",
+    "text": "The plan derives historical commercial area from floor or business area declared in registration records. Its discussion cautions that a decrease in a barangay does not necessarily mean zoning or land classification changed."
+  },
+  {
+    "source": "clup-firm-size",
+    "tags": "micro small medium large business size workers workforce employment registered enterprises",
+    "text": "The city plan identifies micro-enterprises as the largest group in its registered-business profile and a major source of employment. This is an all-business profile. It does not isolate restaurants or describe current hiring."
+  },
+  {
+    "source": "clup-msme-support",
+    "tags": "MSME micro enterprise business support coaching training product development Negosyo Barangay shared facilities ORO TIPC",
+    "text": "The plan lists citywide support initiatives such as Negosyo sa Barangay, product-development coaching, shared facilities, and business information support. Treat these as documented program examples and confirm schedules and eligibility with the implementing office."
+  },
+  {
+    "source": "clup-local-products",
+    "tags": "Ginama Ginamâ OTOP Gaston Park souvenir local food products delicacies pasalubong small business retail",
+    "text": "The plan describes a Ginamâ pasalubong center at Gaston Park that showcases locally made products, including food and delicacies. It is an example of a local retail channel. Verify current operations and how vendors apply."
+  },
+  {
+    "source": "clup-one-stop",
+    "tags": "BOSS one stop shop licensing BPLO permits registration startup start apply application help business",
+    "text": "The city plan describes the Business One-Stop Shop as a centralized service for business registration, licensing, and permits. Use the plan to identify the service and confirm current hours, requirements, and fees directly with the city."
+  },
+  {
+    "source": "clup-space-projections",
+    "tags": "projected projection forecast commercial space land requirement population assumption barangay 2032",
+    "text": "The plan projects commercial-space requirements by barangay using a population-based assumption because measured commercial space was incomplete. These projections are planning estimates. They do not establish current vacancy, rents, or demand for a specific business."
+  },
+  {
+    "source": "clup-market-flood",
+    "tags": "flood flooding rainfall risk warehouse supply delivery roads market climate site",
+    "text": "The city plan identifies flooding as a risk to trade and links the effect to roads, warehouses, and markets. For a proposed location, check site-specific exposure and the continuity of delivery access."
+  },
+  {
+    "source": "clup-logistics-parking",
+    "tags": "traffic congestion parking delivery delays logistics costs commercial areas site transport",
+    "text": "The trade analysis flags congestion and limited parking in dense commercial areas. It associates congestion with delivery delays and higher operating costs. Scout delivery and pickup access at the times you plan to operate."
+  },
+  {
+    "source": "census-city-growth",
+    "tags": "population growth grew annual Iligan regional city census 2020 2024",
+    "text": "The census release compares annual population growth across Northern Mindanao provinces and highly urbanized cities. Cagayan de Oro and Iligan both grew between the two census rounds. This tracks residents over time and does not measure changes in food spending."
+  },
+  {
+    "source": "rset-business-name",
+    "tags": "business name registration DTI sector province northern mindanao 2015 2023 entrepreneurship names",
+    "text": "The PSA regional yearbook tabulates business-name registrations by sector and province across multiple years. Use those records to discuss registration activity. The city’s permit records and the PSA Listing of Establishments are different measures."
+  },
+  {
+    "source": "rset-industry-size",
+    "tags": "employment size micro small establishments listing regional accommodation food service province industry",
+    "text": "The PSA Listing of Establishments breaks down Northern Mindanao firms by industry and employment size. In the combined accommodation and food service category, micro-enterprises were the largest size group. The regional inventory and the formal-sector ASPBI survey cover different populations."
+  },
+  {
+    "source": "cpi-food-retail",
+    "tags": "retail price costs inflation CPI household headline food non alcoholic beverages consumer grocery year on year",
+    "text": "The PSA release discusses year-on-year consumer price movements in CDO for all-income households. Food and non-alcoholic beverages rose more slowly than in the prior release month. These consumer indexes give pricing context, while supplier quotations are needed for a cost estimate."
+  },
+  {
+    "source": "cpi-food-groups",
+    "tags": "ingredient food inflation rice cereals meat seafood vegetables oil dairy eggs food basket consumer",
+    "text": "The food inflation table separates categories such as cereals, meat, seafood, dairy and eggs, oils, and vegetables. Category movements can differ even when the headline rate falls. Use the structured inflation tool for the exact dates and categories it covers."
+  },
+  {
+    "source": "census-pdf-city",
+    "tags": "city population residents census urban region local context Iligan",
+    "text": "The 2024 census press release compares Cagayan de Oro and Iligan with Northern Mindanao’s five provinces. Table 3 reports rounded city totals of 742 thousand and 368 thousand respectively. Use the population tool for exact counts. These resident totals give context for the city and do not measure customers or foot traffic."
+  },
+  {
+    "source": "census-pdf-barangay",
+    "tags": "barangay neighborhood census largest most populous Carmen Balulang Kauswagan Lapasan Camaman-an Bulua Lumbia Canito-an",
+    "text": "Table 7 of the 2024 census release lists the ten most populous barangays in Northern Mindanao. Eight are in Cagayan de Oro, including Carmen, Balulang and Kauswagan at the top. The comparison tool can return exact counts for any CDO barangay."
+  },
+  {
+    "source": "ppa-pdf-cdo",
+    "tags": "GDP economy economic growth real output annual city industry Iligan PPA",
+    "text": "The PSA’s 2025 city release puts Cagayan de Oro’s real GDP growth at 7.4%, up from 6.8% in 2024. CDO had the highest 2025 GDP growth among Northern Mindanao’s provinces and highly urbanized cities. These figures measure city-wide production."
+  },
+  {
+    "source": "clup",
+    "tags": "historical business permits registered registration commercial all sectors overall counts historic city plan Table 145 BPLD",
+    "text": "The CDO land-use plan’s historical permit table gives an all-sector total of 28,778 for 2022, compared with 24,697 in 2018. These counts reflect the city permit records for those years. They do not measure currently operating food sellers or product demand."
+  },
+  {
+    "source": "clup-permit-types",
+    "tags": "new renew renewal BPLD business permits city plan volume 32",
+    "text": "The city plan reports annual averages of 4,628 new business permits and 21,785 renewals during 2018–2022. The two series are different permit categories. Neither should be read as a current establishment inventory."
+  },
+  {
+    "source": "clup-food",
+    "tags": "accommodation food service permits restaurants sector hospitality historical CLUP CDO Table 145",
+    "text": "The CDO plan’s permit table has a separate accommodation and food service activities row. It records 2,280 permits in 2018 and 2,387 in 2022. This category includes accommodation, and the data are city-wide and historical."
+  },
+  {
+    "source": "cdo-charter-permits",
+    "tags": "licensing BPLD new online business permit application citizen charter CDO",
+    "text": "Cagayan de Oro’s 2026 Citizen’s Charter lists an online application for new business permits through the Business Permits and Licensing Division. The entry describes a general city service. Confirm any food-business-specific clearances, fees, or deadlines with the division."
+  },
+  {
+    "source": "rset-food",
+    "tags": "food service establishments sector distribution share listing Northern Mindanao regional rset 2023",
+    "text": "The PSA’s 2025 regional statistical publication shows that accommodation and food service accounted for 15.2% of Region X establishments in the 2023 Listing of Establishments. This regional share has a different basis from city permit counts and the formal-sector business survey."
+  }
+]

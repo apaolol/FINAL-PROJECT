@@ -1,0 +1,16 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/knowledge/genai.lnk
+/tasks/*.md
+/TASKS.md
+/AGENTS.md
+/KICKOFF_PROMPT.md
+/REPORT.md
+/Timpla-CDO-Complete-Project-Guide.pdf
+/Timpla-CDO-Report.pdf
+/chatbot_preview_ui/
+/tutorials/

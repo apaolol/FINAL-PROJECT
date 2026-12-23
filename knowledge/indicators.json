@@ -1,0 +1,153 @@
+[
+  {
+    "id": "food_inflation",
+    "label": "Food inflation",
+    "unit": "%",
+    "source": "cdo-cpi",
+    "area": "Cagayan de Oro",
+    "values": {
+      "2025-10": -6.1,
+      "2026-09": 3.4,
+      "2026-10": 2.5
+    },
+    "limit": "Year-on-year consumer-price change for CDO households. Actual supplier quotes, restaurant sales, and monthly changes require separate evidence."
+  },
+  {
+    "id": "restaurant_inflation",
+    "label": "Restaurants and accommodation inflation",
+    "unit": "%",
+    "source": "cdo-cpi",
+    "area": "Cagayan de Oro",
+    "values": {
+      "2025-10": 1.8,
+      "2026-09": 4.3,
+      "2026-10": 4.4
+    },
+    "limit": "Year-on-year consumer-price change for CDO households. Actual supplier quotes, restaurant sales, and monthly changes require separate evidence."
+  },
+  {
+    "id": "rice_inflation",
+    "label": "Rice inflation",
+    "unit": "%",
+    "source": "cdo-cpi",
+    "area": "Cagayan de Oro",
+    "values": {
+      "2025-10": -23.1,
+      "2026-09": 15.8,
+      "2026-10": 14.5
+    },
+    "limit": "Year-on-year consumer-price change for CDO households. Actual supplier quotes, restaurant sales, and monthly changes require separate evidence."
+  },
+  {
+    "id": "vegetable_inflation",
+    "label": "Vegetables, tubers, cooking bananas and pulses inflation",
+    "unit": "%",
+    "source": "cdo-cpi",
+    "area": "Cagayan de Oro",
+    "values": {
+      "2025-10": -7.3,
+      "2026-09": 6,
+      "2026-10": 5.8
+    },
+    "limit": "Year-on-year consumer-price change for CDO households. Actual supplier quotes, restaurant sales, and monthly changes require separate evidence."
+  },
+  {
+    "id": "population",
+    "label": "Resident population",
+    "unit": "people",
+    "source": "census-city",
+    "values": {
+      "Cagayan de Oro": 741617,
+      "Iligan": 368132
+    },
+    "limit": "City totals do not measure foot traffic or buyers in a specific neighborhood."
+  },
+  {
+    "id": "gdp_growth",
+    "label": "Real GDP growth",
+    "unit": "%",
+    "source": "ppa",
+    "values": {
+      "Cagayan de Oro": 7.4,
+      "Iligan": 4.7
+    },
+    "limit": "Economy-wide output growth does not indicate demand for a specific product."
+  },
+  {
+    "id": "gdp_per_capita",
+    "label": "GDP per capita",
+    "unit": "PHP at 2018 prices",
+    "source": "ppa",
+    "values": {
+      "Cagayan de Oro": 409107,
+      "Iligan": 249292
+    },
+    "limit": "This measures production per person. Household income and purchasing power require separate evidence."
+  },
+  {
+    "id": "business_permits",
+    "label": "Business permits, all sectors",
+    "unit": "permits",
+    "source": "clup",
+    "area": "Cagayan de Oro",
+    "values": {
+      "2018": 24697,
+      "2019": 25801,
+      "2020": 24833,
+      "2021": 27954,
+      "2022": 28778
+    },
+    "limit": "Historical city permit records. They are not a census of current competitors."
+  },
+  {
+    "id": "food_service_permits",
+    "label": "Accommodation and food service permits",
+    "unit": "permits",
+    "source": "clup-food",
+    "area": "Cagayan de Oro",
+    "values": {
+      "2018": 2280,
+      "2019": 2352,
+      "2020": 2004,
+      "2021": 2103,
+      "2022": 2387
+    },
+    "limit": "Historical CDO permit records for a broad category that includes accommodation."
+  },
+  {
+    "id": "food_service_establishments",
+    "label": "Accommodation and food service establishments",
+    "unit": "establishments",
+    "source": "aspbi-r10",
+    "area": "Northern Mindanao",
+    "values": {
+      "2022": 1114,
+      "2024": 1504
+    },
+    "limit": "PSA formal-sector survey for the entire region. CDO-only and product-level counts are outside this table."
+  },
+  {
+    "id": "food_service_employment",
+    "label": "Accommodation and food service employment",
+    "unit": "workers",
+    "source": "aspbi-r10",
+    "area": "Northern Mindanao",
+    "values": {
+      "2022": 8826,
+      "2024": 17106
+    },
+    "limit": "PSA formal-sector survey for the entire region. These are survey totals, not current vacancies."
+  },
+  {
+    "id": "food_service_revenue",
+    "label": "Accommodation and food service revenue",
+    "unit": "thousand PHP",
+    "source": "aspbi-r10",
+    "area": "Northern Mindanao",
+    "values": {
+      "2022": 9872087,
+      "2024": 20033855
+    },
+    "limit": "PSA formal-sector survey for the entire region. Values are in thousand pesos, and individual sales are outside this table."
+  }
+]

@@ -1,0 +1,253 @@
+{
+  "checked": "2026-12-09",
+  "coverage": "Handpicked CDO menu observations from merchant, delivery, and directory pages, concentrated in a few areas. Menu availability, closures, and unlisted sellers were not verified.",
+  "records": [
+    {
+      "name": "Croffee Cafe – 7th Street",
+      "area": "Nazareth",
+      "items": [
+        "matcha croffle"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/fb4h/croffee-cafe-7th-street"
+    },
+    {
+      "name": "Papicholo’s – Nazareth",
+      "area": "Nazareth",
+      "items": [
+        "burgers",
+        "matcha coffee"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/ngsd/papicholos-nazareth-ngsd"
+    },
+    {
+      "name": "Coffee House",
+      "area": null,
+      "items": [
+        "matcha frappe"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/x8js/coffee-house-cagayan-de-oro-city"
+    },
+    {
+      "name": "Hola",
+      "area": "Carmen",
+      "items": [
+        "matcha drink"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/dhb0/hola"
+    },
+    {
+      "name": "Frkn’ Brgrs",
+      "area": null,
+      "items": [
+        "beef burgers",
+        "fried chicken rice meal",
+        "milkshakes"
+      ],
+      "url": "https://frknbrgrs.com/",
+      "checked": "2026-12-15"
+    },
+    {
+      "name": "The Heritage House Cafe",
+      "area": "Kauswagan",
+      "items": [
+        "ube matcha latte",
+        "dirty matcha latte"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/yxnr/the-heritage-house-cafe-kauswagan",
+      "checked": "2026-12-15"
+    },
+    {
+      "name": "BRRR and Brew",
+      "area": "Kauswagan",
+      "items": [
+        "spanish matcha latte",
+        "ube milk"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/b3rf/brrr-and-brew",
+      "checked": "2026-12-15"
+    },
+    {
+      "name": "Studiotea Cafe",
+      "area": "Kauswagan",
+      "items": [
+        "rice bowls",
+        "matcha drink"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/zkb9/studiotea-cafe-kauswagan",
+      "checked": "2026-12-15"
+    },
+    {
+      "name": "PICKUP COFFEE – SLB Arcade",
+      "area": "Kauswagan",
+      "items": [
+        "white chocolate matcha"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/hw65/pickup-coffee-slb-arcade-kauswagan",
+      "checked": "2026-12-15"
+    },
+    {
+      "name": "Life Tea",
+      "area": "Kauswagan",
+      "items": [
+        "burger steak",
+        "matcha coffee"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/l4sw/life-tea-kauswagan",
+      "checked": "2026-12-15"
+    },
+    {
+      "name": "Kapka – QuickDrive",
+      "area": "Kauswagan",
+      "items": [
+        "iced matcha latte",
+        "thai food"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/sbrc/kapka-quickdrive-kauswagan",
+      "checked": "2026-12-15"
+    },
+    {
+      "name": "Yasha Milk Tea",
+      "area": "Carmen",
+      "items": [
+        "milk tea"
+      ],
+      "url": "https://www.foodpanda.ph/restaurant/x3qt/yasha-milk-tea-carmen",
+      "checked": "2026-12-15"
+    },
+  {
+    "name": "Cocolo Express – Gusa",
+    "area": "Gusa",
+    "items": [
+      "cheeseburger",
+      "takoyaki",
+      "matcha milk tea"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/rn04/cocolo-express-gusa",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "Minute Burger – Gusa",
+    "area": "Gusa",
+    "items": [
+      "cheeseburger",
+      "chicken sisig burger",
+      "lemon black tea"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/l61w/minute-burger-gusa",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "H Proper Coffee Roasters – Masterson",
+    "area": "Carmen",
+    "items": [
+      "ube latte",
+      "cold brew"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/r6uv/h-proper-coffee-roasters-masterson",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "The OMG Cafe – Carmen",
+    "area": "Carmen",
+    "items": [
+      "milk tea",
+      "Vietnamese coffee",
+      "matcha drink"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/b8h6/the-omg-cafe-carmen",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "KABSARAP – Carmen",
+    "area": "Carmen",
+    "items": [
+      "chicken kabsa rice",
+      "balbacua"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/zgxu/kabsarap-carmen-zgxu",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "Georgie’s Wings N’ Tea Cafe – Carmen",
+    "area": "Carmen",
+    "items": [
+      "chicken wings",
+      "chicken teriyaki rice meal"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/na2e/georgies-wings-n-tea-cafe-beside-sss-carmen",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "Kenko Naicha – Liceo Carmen",
+    "area": "Carmen",
+    "items": [
+      "Japanese chicken curry rice",
+      "mocha"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/s6fo/kenko-naicha-liceo-carmen",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "De Oro Masa – Lapasan",
+    "area": "Lapasan",
+    "items": [
+      "croissants",
+      "iced americano"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/ask1/de-oro-masa-lapasan-cm-recto",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "Liempo King – Lapasan",
+    "area": "Lapasan",
+    "items": [
+      "sisig rice bowl"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/d1yl/liempo-king-lapasan",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "Bagong Lipunan – Lapasan",
+    "area": "Lapasan",
+    "items": [
+      "chicken rice porridge"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/g3ro/bagong-lipunan-lapasan-g3ro",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "Leylam – Limketkai",
+    "area": "Lapasan",
+    "items": [
+      "shawarma rice"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/d5hj/leylam-lkk-deluxe",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "AJ Street Thai Food – Balulang",
+    "area": "Balulang",
+    "items": [
+      "pad thai",
+      "tom yum soup",
+      "Thai pork barbecue"
+    ],
+    "url": "https://www.foodpanda.ph/restaurant/bu57/aj-street-thai-food-operated-by-cherays-cuisina-balulang",
+    "checked": "2026-12-15"
+  },
+  {
+    "name": "Cucina Higala",
+    "area": null,
+    "items": ["Humba de Oro", "Surol Chicken", "Beef Randang", "Lamb Kulma", "Tiyula Itum", "Dinulutan a Seda", "Sizzling Binaki"],
+    "url": "https://cucinahigala.com/mindanao-heritage-dishes",
+    "checked": "2026-12-22"
+  },
+  {
+    "name": "Sentro 1850",
+    "area": null,
+    "items": ["roast beef", "pork steaks", "grilled prawns"],
+    "url": "https://restaurantguru.com/Sentro-1850-Cagayan-de-Oro",
+    "checked": "2026-12-22"
+  }
+  ]
+}
