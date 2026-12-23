@@ -11,8 +11,8 @@ from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
 from agent.controller import ModelUsage, choose, configured, model_name, ollama_configured
-from agent.guided import INSTRUCTION_DISCLOSURE, OVERRIDE, update_context
-from tools.registry import TOOLS
+from agent.guided import COST_FREQUENCY, INSTRUCTION_DISCLOSURE, OVERRIDE, guided_decision, money_amount, update_context
+from tools.registry import MAX_MONEY, TOOLS
 
 MAX_DECISIONS = 5
 logger = logging.getLogger(__name__)
@@ -21,6 +21,9 @@ MODEL_QUESTION = re.compile(
     r"\b(?:what|which)\s+(?:(?:ai|language)\s+)?(?:model|llm)\b"
     r".{0,32}\b(?:you use|you using|powers? (?:you|this)|running|is this)\b",
     re.I,
+)
+CITY_QUESTION = re.compile(
+    r"is\s+(?:cdo|cagayan de oro)\s+(?:a\s+)?(?:highly urbanized\s+)?city[?!.]*", re.I,
 )
 
 
@@ -65,15 +68,25 @@ def execute_tool(state, runtime: Runtime[TurnDiagnostics]):
     name = decision["tool"]
     tool = TOOLS.get(name)
     result = {"status": "error", "summary": "That tool is unavailable."}
+    recovered = False
     if tool:
         try:
-            args = tool.inputs.model_validate(decision["args"]).model_dump()
+            try:
+                args = tool.inputs.model_validate(decision["args"]).model_dump()
+            except ValidationError:
+                if name != "calculate_break_even" or state["mode"] == "guided":
+                    raise
+                guided = guided_decision(state)
+                if guided.get("tool") != name:
+                    raise
+                args = tool.inputs.model_validate(guided["args"]).model_dump()
+                recovered = True
             previous = next((item for item in state["observations"]
                              if item["tool"] == name and item["args"] == args), None)
             if previous and state["mode"] == "ollama":
                 return {"answer": previous["result"]["summary"]}
             if previous:
-                return {"answer": "That check already ran. Refine the request to try different inputs."}
+                return {"answer": "See the results below for the evidence and limits of this check."}
             runtime.context.tools.append(name)
             if name == "search_knowledge":
                 result = tool.run(**args, user_question=state["query"])
@@ -93,6 +106,8 @@ def execute_tool(state, runtime: Runtime[TurnDiagnostics]):
     update = {"observations": state["observations"] + [{"tool": name, "args": args, "result": result}]}
     if name == "rank_sampled_food":
         update["answer"] = result.get("answer", result["summary"])
+    elif recovered:
+        update["answer"] = "See the break-even result below."
     elif state["mode"] == "ollama" and name == "search_knowledge" and "answer" in result:
         update["answer"] = result["answer"]
     elif state["mode"] == "ollama" and name == "compare_indicators" and args.get("indicator") == "population":
@@ -145,8 +160,25 @@ def reply(query, history, context, *, diagnostics=None):
         return {"answer": answer, "tools": [], "evidence": [], "context": context,
                 "mode": mode, "fallback": False}
 
+    if CITY_QUESTION.fullmatch(query.strip()):
+        return {"answer": "Yes. CDO stands for Cagayan de Oro, a highly urbanized city in Northern Mindanao.",
+                "tools": [], "evidence": [], "context": context, "mode": mode, "fallback": False}
+
+    turn_context = update_context(context, query)
+    fixed_cost = money_amount(query, "fixed_cost")
+    clarification = []
+    if fixed_cost is not None and fixed_cost > MAX_MONEY:
+        clarification.append(f"The fixed cost you entered exceeds the calculator’s PHP {MAX_MONEY:,} limit. "
+                             "Please enter an amount within that limit.")
+    if turn_context.get("pending_calculation") and COST_FREQUENCY.search(query) and "period" not in turn_context:
+        clarification.append("The number of events per week is your schedule. Does the fixed cost cover one event "
+                             "or the entire week?")
+    if clarification:
+        return {"answer": " ".join(clarification), "tools": [], "evidence": [], "context": turn_context,
+                "mode": mode, "fallback": False}
+
     result = graph.invoke({
-        "query": query, "history": history, "context": update_context(context, query),
+        "query": query, "history": history, "context": turn_context,
         "observations": [], "decision": {}, "steps": 0, "answer": "", "mode": mode, "fallback": False,
     }, {"recursion_limit": 20}, context=diagnostics if diagnostics is not None else TurnDiagnostics())
     if any(item["tool"] == "calculate_break_even" and item["result"]["status"] == "ok"

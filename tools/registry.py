@@ -9,7 +9,8 @@ from tools.market import calculate_break_even, compare_indicators, rank_sampled_
 from tools.retrieval import search_knowledge
 
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
-Money = Annotated[float, Field(ge=0, le=100_000_000, allow_inf_nan=False)]
+MAX_MONEY = 100_000_000
+Money = Annotated[float, Field(ge=0, le=MAX_MONEY, allow_inf_nan=False)]
 
 
 class Inputs(BaseModel):

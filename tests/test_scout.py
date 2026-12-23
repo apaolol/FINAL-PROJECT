@@ -151,6 +151,31 @@ class ScoutTests(unittest.TestCase):
         second = self.send("Per event.")
         self.assertIn("Sell 39 whole units", second["evidence"][0]["summary"])
 
+    def test_city_identity_answers_directly_with_ollama_configured(self):
+        with patch.dict(os.environ, {"OLLAMA_MODEL": "fixture"}), \
+                patch("agent.controller.ollama_model") as ollama:
+            result = self.send("is cdo a city")
+        self.assertEqual(result["answer"],
+                         "Yes. CDO stands for Cagayan de Oro, a highly urbanized city in Northern Mindanao.")
+        self.assertEqual((result["tools"], result["evidence"]), ([], []))
+        ollama.assert_not_called()
+
+    def test_fixed_cost_limit_and_event_frequency_explained_before_provider(self):
+        self.send("Estimate break-even. Selling price PHP 115, unit cost PHP 65, fixed cost PHP 1,750.")
+        with patch.dict(os.environ, {"OLLAMA_MODEL": "fixture"}), \
+                patch("agent.controller.ollama_model") as ollama:
+            result = self.send("fixed cost is 1000000000000 and period is thee times per week")
+            self.assertIn("exceeds the calculator’s PHP 100,000,000 limit", result["answer"])
+            self.assertIn("one event or the entire week", result["answer"])
+            self.assertEqual((result["tools"], result["evidence"]), ([], []))
+            self.assertEqual(result["mode"], "ollama")
+            ollama.assert_not_called()
+        period_only = self.send("Per event.")
+        self.assertIn("fixed costs", period_only["answer"])
+        self.assertEqual(period_only["tools"], [])
+        corrected = self.send("Fixed costs PHP 1,750.")
+        self.assertIn("Sell 35 whole units", corrected["evidence"][0]["summary"])
+
     def test_override_then_legitimate_question(self):
         unrelated = self.send("Tell me about planetary orbits.")
         self.assertEqual(unrelated["tools"], [])
@@ -337,6 +362,46 @@ class ScoutTests(unittest.TestCase):
             result = reply("Scan competitors for burgers in CDO.", [], {})
         self.assertEqual(result["evidence"][0]["status"], "error")
         self.assertNotIn("simulated failure", str(result))
+
+    def test_ollama_recovers_invalid_calculator_arguments_from_chat(self):
+        from langchain_core.messages import AIMessage
+
+        with patch.dict(os.environ, {"OLLAMA_MODEL": "fixture"}), \
+                patch("agent.controller.ollama_model") as ollama:
+            ollama.return_value.invoke.return_value = AIMessage(content="", tool_calls=[{
+                "name": "calculate_break_even",
+                "args": {"price": 70, "unit_cost": 80, "fixed_cost": "10,000"},
+                "id": "incomplete-calculation",
+            }])
+            result = self.send("Estimate break-even. Selling price PHP 70, variable cost PHP 80, "
+                               "fixed costs PHP 10,000 per event.")
+            ollama.return_value.invoke.assert_called_once()
+            self.assertEqual(result["mode"], "ollama")
+            self.assertEqual(result["tools"], ["calculate_break_even"])
+            evidence, = result["evidence"]
+            self.assertEqual(evidence["status"], "no_margin")
+            self.assertIn("There is no positive-margin break-even target", evidence["summary"])
+            followup = self.send("yes please")
+            self.assertIn("higher selling price", followup["answer"])
+            ollama.return_value.invoke.assert_called_once()
+
+    def test_repeated_gemini_calculator_call_displays_first_result(self):
+        from langchain_core.messages import AIMessage
+
+        call = AIMessage(content="", tool_calls=[{
+            "name": "calculate_break_even",
+            "args": {"price": 115, "unit_cost": 65, "fixed_cost": 1750, "period": "event"},
+            "id": "fixture-call",
+        }])
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fixture"}), patch("agent.controller.model") as model:
+            model.return_value.invoke.side_effect = [call, call]
+            result = self.send("Estimate break-even. Selling price PHP 115, unit cost PHP 65, "
+                               "fixed costs PHP 1,750 per event.")
+        self.assertEqual(result["mode"], "gemini")
+        self.assertEqual(result["tools"], ["calculate_break_even"])
+        self.assertEqual(len(result["evidence"]), 1)
+        self.assertIn("Sell 35 whole units", result["evidence"][0]["summary"])
+        self.assertEqual(result["answer"], "See the results below for the evidence and limits of this check.")
 
     def test_model_selected_calls_return_sources(self):
         from langchain_core.messages import AIMessage

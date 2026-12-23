@@ -3,6 +3,7 @@
 import re
 
 from tools.evidence import ALIASES, area_name
+from tools.registry import MAX_MONEY
 
 CDO = "Cagayan de Oro"
 AREA_PATTERN = r"\b(?:" + "|".join(map(re.escape, sorted(ALIASES, key=len, reverse=True))) + r")\b"
@@ -24,6 +25,13 @@ PRICE_FIELDS = {
 }
 AMOUNT = r"(?:(?:₱|PHP|P)\s*)?(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)(?!\d|[,.]\d)"
 CALCULATION = re.compile(r"break[\s-]*even|fixed costs?|sell how many|how many.+sell", re.I)
+COST_FREQUENCY = re.compile(r"\btimes?\s+(?:per|each|a)\s+(?:day|week|month|year)\b", re.I)
+
+
+def money_amount(query, field):
+    label = PRICE_FIELDS[field]
+    found = re.findall(r"\b" + label + r"\s*(?:of|is|to|at|:|=)?\s*" + AMOUNT, query, re.I)
+    return float(found[-1].replace(",", "")) if found else None
 
 
 def areas_in(query):
@@ -53,17 +61,19 @@ def update_context(previous, query):
         context["location"] = area_name(explicit_location[1].removesuffix(" instead"))
     elif len(locations) == 1 and "compare" not in query.casefold():
         context["location"] = locations[0]
-    for key, label in PRICE_FIELDS.items():
-        found = list(re.finditer(label + r"\s*(?:of|is|to|at|:|=)?\s*" + AMOUNT, query, re.I))
-        if found:
-            value = float(found[-1][1].replace(",", ""))
-            if -100_000_000 <= value <= 100_000_000 and (key != "budget" or value >= 0):
+    for key in PRICE_FIELDS:
+        value = money_amount(query, key)
+        if value is not None:
+            if -MAX_MONEY <= value <= MAX_MONEY and (key != "budget" or value >= 0):
                 context[key] = value
             else:
                 context.pop(key, None)
-    period = re.search(r"\b(?:per|each|for (?:a|the|one))\s+(day|week|month|year|event|pop-up|pilot)\b", query, re.I)
-    if period and (context.get("fixed_cost") is not None or "break" in query.casefold()):
+    period = re.search(r"\b(?:per|each|for (?:a|the|one))\s+(day|week|month|year|event|pop-up|pilot)\b",
+                       COST_FREQUENCY.sub("", query), re.I)
+    if period and (context.get("fixed_cost") is not None or context.get("pending_calculation")):
         context["period"] = period[1].lower()
+    elif COST_FREQUENCY.search(query) and re.search(r"\bperiod\s*(?:is|:|=)", query, re.I):
+        context.pop("period", None)
     return context
 
 
