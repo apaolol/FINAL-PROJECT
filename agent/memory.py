@@ -14,6 +14,7 @@ IDLE_SECONDS = 3600
 class Conversation:
     messages: list[dict] = field(default_factory=list)
     context: dict = field(default_factory=dict)
+    model: str = "auto"
     touched: float = field(default_factory=monotonic)
     lock: Lock = field(default_factory=Lock)
 

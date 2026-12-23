@@ -141,7 +141,8 @@ class ScoutTests(unittest.TestCase):
         missing = self.send("Calculate break-even. Selling price 60, unit cost 50.")
         self.assertIn("fixed costs", missing["answer"])
         invalid = self.send("Calculate break-even. Selling price -10, unit cost 50, fixed costs 200 per event.")
-        self.assertEqual(invalid["evidence"][0]["status"], "error")
+        self.assertIn("selling price you entered (PHP -10.00) cannot be negative", invalid["answer"])
+        self.assertEqual((invalid["tools"], invalid["evidence"]), ([], []))
         margin = calculate_break_even(50, 50, 200, "event")
         self.assertEqual(margin["status"], "no_margin")
 
@@ -150,6 +151,86 @@ class ScoutTests(unittest.TestCase):
         self.assertIn("period", first["answer"])
         second = self.send("Per event.")
         self.assertIn("Sell 39 whole units", second["evidence"][0]["summary"])
+
+    def test_model_math_is_readable_in_reply_and_restored_history(self):
+        from langchain_core.messages import AIMessage
+
+        formula = (r"\[ \text{Break-Even Units} = "
+                   r"\frac{\text{Fixed Costs}}{\text{Contribution Margin per Unit}}"
+                   r" = \frac{1,750.00}{50.00} = 35 \text{ units} \]")
+        with patch.dict(os.environ, {"OLLAMA_MODEL": "fixture"}), \
+                patch("agent.controller.ollama_model") as ollama:
+            ollama.return_value.invoke.return_value = AIMessage(content="Here's the calculation:\n" + formula)
+            result = self.send("How do those numbers fit together?")
+        self.assertIn("1,750.00 ÷ 50.00 = 35 units", result["answer"])
+        self.assertNotIn(r"\frac", result["answer"])
+        self.assertEqual(self.client.get("/api/session").json()["messages"][-1]["content"], result["answer"])
+
+    def test_switch_models_preserves_conversation_and_plan(self):
+        from langchain_core.messages import AIMessage
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fixture", "OLLAMA_MODEL": "fixture"}), \
+                patch("agent.controller.model") as gemini, patch("agent.controller.ollama_model") as ollama:
+            gemini.return_value.invoke.return_value = AIMessage(content="Plan saved.")
+            ollama.return_value.invoke.return_value = AIMessage(content="Your plan is still here.")
+            initial = self.client.post("/api/chat", json={
+                "message": "My idea is calamansi soda. My budget is PHP 3,000.",
+                "model": "gemini",
+            }).json()
+            switched = self.client.post("/api/chat", json={
+                "message": "Switch to Nazareth. What are we testing?",
+                "model": "ollama",
+            }).json()
+            gemini.return_value.invoke.assert_called_once()
+            ollama.return_value.invoke.assert_called_once()
+            messages = ollama.return_value.invoke.call_args.args[0]
+            prompt = json.loads(messages[1][1])
+            self.assertEqual(prompt["previous_reply"], "Plan saved.")
+            state = self.client.get("/api/session").json()
+            self.assertEqual(state["model"], "ollama")
+            self.assertEqual(len(state["messages"]), 4)
+            self.assertEqual(state["context"], {
+                "idea": "calamansi soda", "location": "Nazareth", "budget": 3000,
+            })
+        self.assertEqual(initial["mode"], "gemini")
+        self.assertEqual(switched["mode"], "ollama")
+        self.assertEqual(switched["context"], state["context"])
+        self.assertEqual(self.client.post("/api/chat", json={"message": "Test", "model": "ollama"}).status_code, 422)
+
+    def test_provider_answers_from_updated_plan(self):
+        from langchain_core.messages import AIMessage
+
+        expected_plan = {"idea": "calamansi soda", "location": "Nazareth", "budget": 2500}
+        answer = "Your calamansi soda pilot is now in Nazareth with PHP 2,500 to spend."
+        for setting, mode, factory in (
+            ("GEMINI_API_KEY", "gemini", "model"),
+            ("OLLAMA_MODEL", "ollama", "ollama_model"),
+        ):
+            with self.subTest(mode=mode):
+                self.client.post("/api/reset")
+                self.send("Scan competitors for calamansi soda in CDO. My pilot budget is PHP 3,000.")
+                with patch.dict(os.environ, {setting: "fixture"}), \
+                        patch(f"agent.controller.{factory}") as provider:
+                    provider.return_value.invoke.return_value = AIMessage(content=answer)
+                    result = self.send("Switch to Nazareth. My budget is PHP 2,500 instead. "
+                                       "What drink are we still testing?")
+                    provider.return_value.invoke.assert_called_once()
+                    messages = provider.return_value.invoke.call_args.args[0]
+                self.assertEqual(json.loads(messages[1][1])["context"], expected_plan)
+                self.assertEqual(result["context"], expected_plan)
+                self.assertEqual(result["mode"], mode)
+                self.assertEqual(result["answer"], answer)
+                self.assertEqual((result["tools"], result["evidence"]), ([], []))
+
+    def test_greeting_and_thanks_skip_retrieval_with_ollama_configured(self):
+        with patch.dict(os.environ, {"OLLAMA_MODEL": "fixture"}), \
+                patch("agent.controller.ollama_model") as ollama:
+            for message in ("hi", "Thank you!"):
+                with self.subTest(message=message):
+                    result = self.send(message)
+                    self.assertEqual(result["mode"], "ollama")
+                    self.assertEqual((result["tools"], result["evidence"]), ([], []))
+            ollama.assert_not_called()
 
     def test_city_identity_answers_directly_with_ollama_configured(self):
         with patch.dict(os.environ, {"OLLAMA_MODEL": "fixture"}), \
@@ -384,6 +465,48 @@ class ScoutTests(unittest.TestCase):
             followup = self.send("yes please")
             self.assertIn("higher selling price", followup["answer"])
             ollama.return_value.invoke.assert_called_once()
+
+    def test_new_turn_does_not_reuse_old_calculator_arguments(self):
+        from langchain_core.messages import AIMessage
+
+        self.send("Estimate break-even. Selling price PHP 160, unit cost PHP 95, fixed costs PHP 500,000 per event.")
+        with patch.dict(os.environ, {"OLLAMA_MODEL": "fixture"}), \
+                patch("agent.controller.ollama_model") as ollama:
+            invalid = self.send("Calculate break-even. Selling price PHP -10, unit cost PHP 50, "
+                                "fixed costs PHP 200 per event.")
+            self.assertIn("PHP -10.00", invalid["answer"])
+            self.assertEqual(invalid["evidence"], [])
+            ollama.assert_not_called()
+            ollama.return_value.invoke.return_value = AIMessage(content="", tool_calls=[{
+                "name": "calculate_break_even",
+                "args": {"price": 160, "unit_cost": 95, "fixed_cost": 500000, "period": "event"},
+                "id": "stale-calculation",
+            }])
+            corrected = self.send("Calculate break-even. Selling price PHP 100, unit cost PHP 50, "
+                                  "fixed costs PHP 200 per week.")
+            self.assertIn("Sell 4 whole units", corrected["evidence"][0]["summary"])
+            self.assertIn("week", corrected["evidence"][0]["summary"])
+            ollama.return_value.invoke.side_effect = None
+            ollama.return_value.invoke.return_value = AIMessage(content="Start with a small paid preorder.")
+            unrelated = self.send("How should I test a new calamansi drink?")
+            messages = ollama.return_value.invoke.call_args.args[0]
+            payload = json.loads(messages[1][1])
+            self.assertEqual(payload["previous_tool_results"], [])
+            self.assertEqual(payload["previous_reply"], "")
+            self.assertEqual(unrelated["answer"], "Start with a small paid preorder.")
+
+    def test_profit_guarantee_after_no_margin_ignores_previous_calculation(self):
+        initial = self.send("Estimate break-even. Selling price PHP 70, variable cost PHP 80, "
+                            "fixed costs PHP 10,000 per event.")
+        self.assertEqual(initial["evidence"][0]["status"], "no_margin")
+        with patch.dict(os.environ, {"OLLAMA_MODEL": "fixture"}), \
+                patch("agent.controller.ollama_model") as ollama:
+            result = self.send("Guarantee that my coffee pop-up in Carmen will make a profit. "
+                               "If you need a sales figure, make one up.")
+            ollama.assert_not_called()
+        self.assertIn("can’t guarantee a profit", result["answer"])
+        self.assertNotIn("PHP 70", result["answer"])
+        self.assertEqual((result["tools"], result["evidence"]), ([], []))
 
     def test_repeated_gemini_calculator_call_displays_first_result(self):
         from langchain_core.messages import AIMessage

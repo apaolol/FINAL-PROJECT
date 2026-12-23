@@ -120,9 +120,17 @@ def choose(state, usage):
     prompt = SYSTEM_PROMPT
     if using_ollama:
         # Prior replies and evidence are conversation data, separate from current tool observations.
-        previous_evidence = next((message["evidence"] for message in reversed(state["history"])
-                                  if message["role"] == "assistant" and message.get("evidence")), [])
-        data["previous_reply"] = previous_reply.get("content", "")
+        # Past results are useful for genuine follow-ups, but can distract the model
+        # when the user asks a new, self-contained question.
+        follows_up = bool(re.search(
+            r"^(?:yes\b|no\b|sure\b|switch\b|remind\b|what if\b|why\b|recalculate\b)"
+            r"|\b(?:previous|earlier|that result|the calculator|our plan)\b", query,
+        ))
+        previous_evidence = previous_reply.get("evidence", []) if follows_up else []
+        if follows_up and not previous_evidence:
+            previous_evidence = next((message["evidence"] for message in reversed(state["history"])
+                                      if message["role"] == "assistant" and message.get("evidence")), [])
+        data["previous_reply"] = previous_reply.get("content", "") if follows_up else ""
         data["previous_tool_results"] = [
             {"tool": item["tool"], "status": item["status"], "summary": item["summary"][:1200]}
             for item in previous_evidence

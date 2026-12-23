@@ -3,17 +3,18 @@
 const form = document.querySelector("#chat-form");
 const input = document.querySelector("#message");
 const transcript = document.querySelector("#transcript");
+const history = document.querySelector(".chat-history");
 const statusLine = document.querySelector("#request-status");
 const errorLine = document.querySelector("#request-error");
 const reset = document.querySelector("#reset");
 const send = document.querySelector("#send");
 const mode = document.querySelector("#mode");
+const modelPicker = document.querySelector("#chat-model");
 const prompts = document.querySelectorAll("[data-prompt]");
 const peso = new Intl.NumberFormat("en-PH", {style: "currency", currency: "PHP"});
 const labels = {
   scan_competitors: "Competitor sample",
   compare_indicators: "Local indicators",
-  calculate_break_even: "Break-even estimate",
   search_knowledge: "Official-source evidence",
 };
 let busy = true;
@@ -37,6 +38,7 @@ function setBusy(value, message = "", sending = false) {
   send.disabled = value;
   send.classList.toggle("is-sending", sending);
   reset.disabled = value;
+  modelPicker.disabled = value;
   for (const prompt of prompts) prompt.disabled = value;
   statusLine.textContent = message;
 }
@@ -64,6 +66,14 @@ function showMode(provider, fallback = false) {
     mode.textContent = fallback ? "Guided demo · model unavailable for this turn"
       : "Guided demo · local data and calculator";
   }
+}
+
+function showModelOptions(session) {
+  for (const option of modelPicker.options) {
+    option.disabled = option.value !== "auto" && !session.models?.[option.value];
+  }
+  modelPicker.value = [...modelPicker.options].some(option => option.value === session.model && !option.disabled)
+    ? session.model : "auto";
 }
 
 function appendEmphasis(element, content) {
@@ -157,18 +167,41 @@ function renderTurn(role, content, evidence = []) {
   speaker.textContent = role === "user" ? "You" : "Timpla";
   const text = document.createElement(role === "user" ? "p" : "div");
   text.className = "turn-text";
-  if (role === "user") text.textContent = content;
-  else renderReply(text, content);
+  if (role === "user") {
+    text.textContent = content;
+  } else {
+    const estimates = evidence.filter(result => result.tool === "calculate_break_even");
+    const onlyEstimate = estimates.length > 0 && estimates.length === evidence.length;
+    const reply = [
+      ...(onlyEstimate ? [] : [content]),
+      ...estimates.map(result => result.summary),
+    ].filter(Boolean).join("\n\n");
+    renderReply(text, reply);
+  }
   article.append(speaker, text);
-  for (const result of evidence) addEvidence(article, result);
+  for (const result of evidence) {
+    if (result.tool !== "calculate_break_even") addEvidence(article, result);
+  }
   transcript.append(article);
+}
+
+function showLatestExchange() {
+  const latestTurn = transcript.lastElementChild;
+  const previousTurn = latestTurn?.previousElementSibling;
+  const start = previousTurn?.matches(".user") ? previousTurn : latestTurn;
+  if (!start) return;
+  const inset = parseFloat(getComputedStyle(history).paddingBlockStart);
+  history.scrollTop += start.getBoundingClientRect().top
+    - history.getBoundingClientRect().top - inset;
 }
 
 async function loadSession() {
   try {
     const session = await request("/api/session");
     for (const turn of session.messages) renderTurn(turn.role, turn.content, turn.evidence);
+    showLatestExchange();
     showContext(session.context);
+    showModelOptions(session);
     const lastReply = session.messages.findLast(turn => turn.role === "assistant");
     showMode(lastReply?.mode ?? (session.configured ? "gemini" : "guided"), lastReply?.fallback);
   } catch {
@@ -190,18 +223,20 @@ form.addEventListener("submit", async (event) => {
   }
   setError("");
   setBusy(true, "Sending message and waiting for a reply.", true);
+  const scrollAtSend = history.scrollTop;
   let announcement = "";
   try {
-    const result = await request("/api/chat", {message});
+    const result = await request("/api/chat", {message, model: modelPicker.value});
+    const followReply = history.scrollTop >= scrollAtSend;
     renderTurn("user", message);
     renderTurn("assistant", result.answer, result.evidence);
+    if (followReply) showLatestExchange();
     announcement = "Message sent. Reply received.";
     if (input.value.trim() === message) input.value = "";
     showContext(result.context);
     showMode(result.mode, result.fallback);
     if (document.activeElement === document.body || document.activeElement === input) {
       input.focus({preventScroll: true});
-      input.scrollIntoView({block: "nearest"});
     }
   } catch (error) {
     setError(error.message);
@@ -234,6 +269,7 @@ reset.addEventListener("click", async () => {
     transcript.replaceChildren();
     input.value = "";
     showContext(session.context);
+    showModelOptions(session);
     showMode(session.configured ? "gemini" : "guided");
     input.focus();
   } catch (error) {

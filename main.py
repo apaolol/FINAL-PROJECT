@@ -3,8 +3,8 @@
 import argparse
 import logging
 import os
-import sys
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
 
 from agent.memory import open_conversation
-from agent.controller import configured
-from agent.workflow import TurnDiagnostics, reply
+from agent.controller import configured, ollama_configured
+from agent.workflow import TurnDiagnostics, plain_math, reply
 
 app = FastAPI(title="Timpla CDO")
 app.mount("/web", StaticFiles(directory=ROOT / "web"), name="web")
@@ -36,6 +36,11 @@ async def revalidate_frontend(request: Request, call_next):
 class ChatInput(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     message: str = Field(min_length=1, max_length=1500)
+    model: Literal["auto", "gemini", "ollama"] | None = None
+
+
+def available_models():
+    return {"gemini": configured(), "ollama": ollama_configured()}
 
 
 def browser_chat(request, response, *, reset=False):
@@ -68,7 +73,12 @@ def health():
 def session(request: Request, response: Response):
     conversation = browser_chat(request, response)
     with conversation.lock:
-        return {"configured": configured(), "messages": list(conversation.messages),
+        messages = [
+            {**turn, "content": plain_math(turn["content"])} if turn["role"] == "assistant" else turn
+            for turn in conversation.messages
+        ]
+        return {"configured": configured(), "messages": messages,
+                "models": available_models(), "model": conversation.model,
                 "context": public_context(conversation.context)}
 
 
@@ -79,7 +89,8 @@ def public_context(context):
 @app.post("/api/reset")
 def reset(request: Request, response: Response):
     browser_chat(request, response, reset=True)
-    return {"messages": [], "context": {}, "configured": configured()}
+    return {"messages": [], "context": {}, "configured": configured(),
+            "models": available_models(), "model": "auto"}
 
 
 @app.post("/api/chat")
@@ -88,9 +99,13 @@ def chat(body: ChatInput, request: Request, response: Response):
     if not conversation.lock.acquire(blocking=False):
         raise HTTPException(409, "Please wait for your previous message to finish.")
     try:
+        preferred_model = body.model or conversation.model
+        if preferred_model != "auto" and not available_models()[preferred_model]:
+            raise HTTPException(422, "That model is not configured on this server. Choose another option.")
         diagnostics = TurnDiagnostics()
         result = reply(body.message, list(conversation.messages), conversation.context,
-                       diagnostics=diagnostics)
+                       diagnostics=diagnostics, preferred_model=preferred_model)
+        conversation.model = preferred_model
         gemini, ollama = diagnostics.gemini, diagnostics.ollama
         logger.info(
             "Chat turn mode=%s fallback=%s tools=%s "
@@ -112,17 +127,7 @@ if __name__ == "__main__":
     import uvicorn
 
     parser = argparse.ArgumentParser(description="Run the local Timpla CDO chatbot.")
-    parser.add_argument("--model", choices=("auto", "ollama"), help="Skip the startup model prompt.")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
-    selection = args.model
-    if selection is None and sys.stdin.isatty():
-        print("1. Automatic (Gemini, then Ollama) [default]")
-        print("2. Ollama only")
-        while selection is None:
-            choice = input("Choose 1 or 2, or press Enter for automatic: ").strip()
-            selection = {"": "auto", "1": "auto", "2": "ollama"}.get(choice)
-    if selection == "ollama":
-        os.environ["GEMINI_API_KEY"] = ""
     os.environ.setdefault("OLLAMA_MODEL", "qwen2.5-coder:7b")
     uvicorn.run(app, host="127.0.0.1", port=args.port)

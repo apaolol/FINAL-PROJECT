@@ -26,29 +26,29 @@
     </div>
   </header>
   <main class="frame workspace">
-    <svg class="workspace-watermark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <path d="M22 46h56c-1 19-12 33-28 33S23 65 22 46Z M54 46l14-25"/>
-      <circle cx="35" cy="32" r="7"/>
-    </svg>
     <section class="conversation" aria-labelledby="title">
       <div class="welcome">
         <h1 id="title"><span>Test your</span> <span>food idea<span class="title-period">.</span></span></h1>
-        <p class="intro">Scout a spot in Cagayan de Oro, check what’s on local menus, and work out how many orders you need to break even.</p>
       </div>
-      <div id="transcript" role="log" aria-label="Conversation"></div>
-      <form id="chat-form">
-        <label for="message">Your message</label>
-        <textarea id="message" name="message" rows="2" maxlength="1500" autocomplete="off" placeholder="What are you thinking of selling?" required></textarea>
-        <div class="composer-actions">
-          <p id="request-status" role="status"></p>
-          <button id="send" type="submit" disabled>
-            <span class="send-label">Send message</span>
-            <span class="send-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-          </button>
+      <div class="chat-panel">
+        <div class="chat-history" role="region" aria-label="Conversation history" tabindex="0">
+          <div id="transcript" role="log" aria-label="Conversation messages"></div>
+          <p class="intro">Scout a spot in Cagayan de Oro, check what’s on local menus, and work out how many orders you need to break even.</p>
         </div>
-        <p id="request-error" role="alert"></p>
-        <noscript><p>Enable JavaScript to use the chat.</p></noscript>
-      </form>
+        <form id="chat-form">
+          <label for="message">Your message</label>
+          <textarea id="message" name="message" rows="2" maxlength="1500" autocomplete="off" placeholder="What are you thinking of selling?" required></textarea>
+          <div class="composer-actions">
+            <p id="request-status" role="status"></p>
+            <button id="send" type="submit" disabled>
+              <span class="send-label">Send message</span>
+              <span class="send-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+          </div>
+          <p id="request-error" role="alert"></p>
+          <noscript><p>Enable JavaScript to use the chat.</p></noscript>
+        </form>
+      </div>
       <section class="examples" aria-labelledby="examples-title">
         <h2 id="examples-title">Example questions</h2>
         <ul class="starters">
@@ -79,8 +79,18 @@
           <li>A dated sample of local menus</li>
         </ul>
         <p class="note">To measure demand, test whether people will pay.</p>
+        <label class="model-picker" for="chat-model">Model for next message</label>
+        <select id="chat-model" disabled>
+          <option value="auto">Automatic</option>
+          <option value="gemini" disabled>Gemini</option>
+          <option value="ollama" disabled>Ollama</option>
+        </select>
         <p id="mode" class="mode" role="status">Connecting…</p>
       </section>
+      <svg class="workspace-watermark" viewBox="18 16 64 68" aria-hidden="true" focusable="false">
+        <path d="M22 46h56c-1 19-12 33-28 33S23 65 22 46Z M54 46l14-25"/>
+        <circle cx="35" cy="32" r="7"/>
+      </svg>
     </aside>
   </main>
   <footer class="frame site-footer">

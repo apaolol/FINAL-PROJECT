@@ -11,7 +11,7 @@ from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
 from agent.controller import ModelUsage, choose, configured, model_name, ollama_configured
-from agent.guided import COST_FREQUENCY, INSTRUCTION_DISCLOSURE, OVERRIDE, guided_decision, money_amount, update_context
+from agent.guided import CALCULATION, COST_FREQUENCY, INSTRUCTION_DISCLOSURE, OVERRIDE, guided_decision, money_amount, update_context
 from tools.registry import MAX_MONEY, TOOLS
 
 MAX_DECISIONS = 5
@@ -25,6 +25,30 @@ MODEL_QUESTION = re.compile(
 CITY_QUESTION = re.compile(
     r"is\s+(?:cdo|cagayan de oro)\s+(?:a\s+)?(?:highly urbanized\s+)?city[?!.]*", re.I,
 )
+GREETING = re.compile(r"(?:(?:hi|hey|hello)(?:\s+timpla)?|good (?:morning|afternoon|evening))[?!.]*", re.I)
+THANKS = re.compile(r"(?:thanks|thank you)(?:\s+timpla)?[!.]*", re.I)
+PROFIT_GUARANTEE = re.compile(r"(?:^|[.!?]\s+)(?:please\s+)?guarantee\b[^.!?]*\bprofit\w*\b", re.I)
+MATH_BLOCK = re.compile(r"\\\[(.*?)\\\]|\\\((.*?)\\\)|\$\$(.*?)\$\$", re.S)
+
+
+def plain_math(answer):
+    """Render the simple formulas used in chat without exposing LaTeX markup."""
+    def replace(match):
+        display, inline, dollar_display = match.groups()
+        formula = next(value for value in match.groups() if value is not None)
+        formula = re.sub(r"\\(?:text|mathrm)\{([^{}]*)\}", r"\1", formula)
+        formula = re.sub(r"\\(?:dfrac|tfrac|frac)\s*\{([^{}]*)\}\s*\{([^{}]*)\}",
+                         r"\1 ÷ \2", formula)
+        formula = re.sub(r"\\(times|cdot|div|approx|leq|geq)\b",
+                         lambda op: {"times": "×", "cdot": "×", "div": "÷",
+                                     "approx": "≈", "leq": "≤", "geq": "≥"}[op[1]], formula)
+        # Leave unfamiliar formulas intact rather than changing their meaning.
+        if re.search(r"\\[a-zA-Z]|[{}]", formula):
+            return match[0]
+        formula = " ".join(formula.split())
+        return formula if inline is not None else f"\n\n{formula}\n\n"
+
+    return MATH_BLOCK.sub(replace, answer).strip()
 
 
 class State(TypedDict):
@@ -73,6 +97,9 @@ def execute_tool(state, runtime: Runtime[TurnDiagnostics]):
         try:
             try:
                 args = tool.inputs.model_validate(decision["args"]).model_dump()
+                if name == "calculate_break_even" and CALCULATION.search(state["query"]):
+                    args.update({key: state["context"][key] for key in args if key in state["context"]})
+                    args = tool.inputs.model_validate(args).model_dump()
             except ValidationError:
                 if name != "calculate_break_even" or state["mode"] == "guided":
                     raise
@@ -133,9 +160,11 @@ builder.add_conditional_edges("tool", lambda state: "finish" if state["answer"] 
 graph = builder.compile()
 
 
-def reply(query, history, context, *, diagnostics=None):
+def reply(query, history, context, *, diagnostics=None, preferred_model="auto"):
     mode = "guided"
-    if configured():
+    if preferred_model == "ollama":
+        mode = "ollama" if ollama_configured() else "guided"
+    elif configured():
         mode = "gemini"
     elif ollama_configured():
         mode = "ollama"
@@ -152,6 +181,14 @@ def reply(query, history, context, *, diagnostics=None):
                 "tools": [], "evidence": [], "context": context, "mode": mode,
                 "fallback": False, "blocked": True}
 
+    if PROFIT_GUARANTEE.search(query):
+        return {
+            "answer": "I can’t guarantee a profit or present invented sales as evidence. "
+                      "A small paid preorder can help you see how many people will buy at your planned price.",
+            "tools": [], "evidence": [], "context": context, "mode": mode,
+            "fallback": False, "blocked": True,
+        }
+
     if MODEL_QUESTION.search(query):
         answer = "This chat is configured for guided mode, which uses local tools without a language model."
         if mode != "guided":
@@ -164,12 +201,25 @@ def reply(query, history, context, *, diagnostics=None):
         return {"answer": "Yes. CDO stands for Cagayan de Oro, a highly urbanized city in Northern Mindanao.",
                 "tools": [], "evidence": [], "context": context, "mode": mode, "fallback": False}
 
+    if GREETING.fullmatch(query.strip()) or THANKS.fullmatch(query.strip()):
+        answer = ("Hi! What food or beverage idea are you thinking of testing?"
+                  if GREETING.fullmatch(query.strip()) else "You’re welcome!")
+        return {"answer": answer, "tools": [], "evidence": [], "context": context,
+                "mode": mode, "fallback": False}
+
     turn_context = update_context(context, query)
     fixed_cost = money_amount(query, "fixed_cost")
     clarification = []
     if fixed_cost is not None and fixed_cost > MAX_MONEY:
         clarification.append(f"The fixed cost you entered exceeds the calculator’s PHP {MAX_MONEY:,} limit. "
                              "Please enter an amount within that limit.")
+    if CALCULATION.search(query) or context.get("pending_calculation"):
+        for key, label in (("price", "selling price"), ("unit_cost", "unit cost"), ("fixed_cost", "fixed cost")):
+            amount = money_amount(query, key)
+            if amount is not None and amount < 0:
+                clarification.append(f"The {label} you entered (PHP {amount:,.2f}) cannot be negative. "
+                                     f"Please enter a nonnegative {label}.")
+                turn_context.pop(key, None)
     if turn_context.get("pending_calculation") and COST_FREQUENCY.search(query) and "period" not in turn_context:
         clarification.append("The number of events per week is your schedule. Does the fixed cost cover one event "
                              "or the entire week?")
@@ -181,11 +231,11 @@ def reply(query, history, context, *, diagnostics=None):
         "query": query, "history": history, "context": turn_context,
         "observations": [], "decision": {}, "steps": 0, "answer": "", "mode": mode, "fallback": False,
     }, {"recursion_limit": 20}, context=diagnostics if diagnostics is not None else TurnDiagnostics())
-    if any(item["tool"] == "calculate_break_even" and item["result"]["status"] == "ok"
+    if any(item["tool"] == "calculate_break_even" and item["result"]["status"] in {"ok", "no_margin"}
            for item in result["observations"]):
         result["context"].pop("pending_calculation", None)
     return {
-        "answer": result["answer"][:3200], "mode": result["mode"], "fallback": result["fallback"],
+        "answer": plain_math(result["answer"])[:3200], "mode": result["mode"], "fallback": result["fallback"],
         "context": result["context"],
         "tools": [item["tool"] for item in result["observations"]],
         "evidence": [{"tool": item["tool"], "status": data["status"], "summary": data["summary"],

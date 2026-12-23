@@ -32,6 +32,8 @@ Create a private `.env` beside `main.py` to configure a provider. Set `GEMINI_AP
 
 ## Demo and tests
 
+Use **Model for next message** to choose Gemini, Ollama, or Automatic while keeping the same conversation and saved plan. Configure both providers before starting the server to make both choices available. The status below the selector shows the mode used for the most recent reply. `python main.py` starts directly without an interactive model prompt.
+
 In a second terminal at the repository root, run:
 
 ```powershell
