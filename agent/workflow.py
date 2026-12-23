@@ -10,7 +10,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
-from agent.controller import OllamaUsage, choose, configured, model_name, ollama_configured
+from agent.controller import ModelUsage, choose, configured, model_name, ollama_configured
 from agent.guided import INSTRUCTION_DISCLOSURE, OVERRIDE, update_context
 from tools.registry import TOOLS
 
@@ -39,7 +39,8 @@ class State(TypedDict):
 @dataclass
 class TurnDiagnostics:
     tools: list[str] = field(default_factory=list)
-    ollama: OllamaUsage = field(default_factory=OllamaUsage)
+    gemini: ModelUsage = field(default_factory=ModelUsage)
+    ollama: ModelUsage = field(default_factory=ModelUsage)
 
 
 def decide(state, runtime: Runtime[TurnDiagnostics]):
@@ -47,7 +48,8 @@ def decide(state, runtime: Runtime[TurnDiagnostics]):
         return {"answer": "I finished the checks below. Ask a follow-up for any remaining part."}
     mode = state["mode"]
     try:
-        decision = choose(state, runtime.context.ollama)
+        usage = runtime.context.ollama if mode == "ollama" else runtime.context.gemini
+        decision = choose(state, usage)
     except Exception as error:
         logger.warning("%s decision failed (%s)", mode, type(error).__name__)
         if mode == "gemini":

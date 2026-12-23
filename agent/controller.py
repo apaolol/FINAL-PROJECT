@@ -15,7 +15,7 @@ from tools.retrieval import licensing_question
 
 
 @dataclass
-class OllamaUsage:
+class ModelUsage:
     calls: int = 0
     counted_calls: int = 0
     input_tokens: int = 0
@@ -62,7 +62,7 @@ def ollama_model(name):
     return llm.bind_tools([tool.declaration(tool_name) for tool_name, tool in TOOLS.items()])
 
 
-def choose(state, ollama_usage):
+def choose(state, usage):
     query = state["query"].casefold()
     if re.search(
         r"\b(?:food|drink|beverage|menu|restaurant) (?:business )?ideas\b",
@@ -134,13 +134,12 @@ def choose(state, ollama_usage):
             prompt += ("\nUse the observations to answer the question directly. "
                        "Call a different tool only if it resolves a separate part of the request.")
     llm = ollama_model(model_name("ollama")) if using_ollama else model()
-    if using_ollama:
-        ollama_usage.calls += 1
+    usage.calls += 1
     response = llm.invoke([("system", prompt), ("human", json.dumps(data, ensure_ascii=False))])
-    if using_ollama and response.usage_metadata is not None:
-        ollama_usage.counted_calls += 1
-        ollama_usage.input_tokens += response.usage_metadata["input_tokens"]
-        ollama_usage.output_tokens += response.usage_metadata["output_tokens"]
+    if response.usage_metadata is not None:
+        usage.counted_calls += 1
+        usage.input_tokens += response.usage_metadata["input_tokens"]
+        usage.output_tokens += response.usage_metadata["output_tokens"]
     if using_ollama and response.invalid_tool_calls:
         raise ValueError("Ollama returned an invalid tool call")
     if response.tool_calls:

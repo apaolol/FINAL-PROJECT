@@ -91,12 +91,14 @@ def chat(body: ChatInput, request: Request, response: Response):
         diagnostics = TurnDiagnostics()
         result = reply(body.message, list(conversation.messages), conversation.context,
                        diagnostics=diagnostics)
-        usage = diagnostics.ollama
+        gemini, ollama = diagnostics.gemini, diagnostics.ollama
         logger.info(
-            "Chat turn mode=%s fallback=%s tools=%s ollama_input_tokens=%d "
-            "ollama_output_tokens=%d ollama_calls_with_counts=%d/%d",
+            "Chat turn mode=%s fallback=%s tools=%s "
+            "gemini_input_tokens=%d gemini_output_tokens=%d gemini_calls_with_counts=%d/%d "
+            "ollama_input_tokens=%d ollama_output_tokens=%d ollama_calls_with_counts=%d/%d",
             result["mode"], result["fallback"], ", ".join(diagnostics.tools) or "none",
-            usage.input_tokens, usage.output_tokens, usage.counted_calls, usage.calls,
+            gemini.input_tokens, gemini.output_tokens, gemini.counted_calls, gemini.calls,
+            ollama.input_tokens, ollama.output_tokens, ollama.counted_calls, ollama.calls,
         )
         if not result.pop("blocked", False):
             conversation.remember(body.message, result)

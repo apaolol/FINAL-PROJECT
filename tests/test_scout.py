@@ -249,9 +249,10 @@ class ScoutTests(unittest.TestCase):
 
         settings = {"GEMINI_API_KEY": "fixture", "OLLAMA_MODEL": "qwen2.5-coder:7b"}
         with patch.dict(os.environ, settings), \
-                patch("agent.controller.model", side_effect=TimeoutError), \
+                patch("agent.controller.model") as gemini, \
                 patch("agent.controller.ollama_model") as ollama, \
                 self.assertLogs("uvicorn.error", level="INFO") as logs:
+            gemini.return_value.invoke.side_effect = TimeoutError
             ollama.return_value.invoke.side_effect = [
                 AIMessage(content='{"name":"calculate_break_even","arguments":'
                                   '{"price":100,"unit_cost":60,"fixed_cost":10000,"period":"monthly"}}',
@@ -268,6 +269,7 @@ class ScoutTests(unittest.TestCase):
         self.assertEqual(result["tools"], ["calculate_break_even"])
         self.assertEqual(logs.output, [
             "INFO:uvicorn.error:Chat turn mode=ollama fallback=True tools=calculate_break_even "
+            "gemini_input_tokens=0 gemini_output_tokens=0 gemini_calls_with_counts=0/1 "
             "ollama_input_tokens=250 ollama_output_tokens=40 ollama_calls_with_counts=2/2"
         ])
 
@@ -316,6 +318,7 @@ class ScoutTests(unittest.TestCase):
             self.assertEqual(ollama.return_value.invoke.call_count, 2)
             self.assertEqual(logs.output, [
                 "INFO:uvicorn.error:Chat turn mode=ollama fallback=False tools=none "
+                "gemini_input_tokens=0 gemini_output_tokens=0 gemini_calls_with_counts=0/0 "
                 "ollama_input_tokens=0 ollama_output_tokens=0 ollama_calls_with_counts=0/0"
             ])
 
@@ -341,14 +344,20 @@ class ScoutTests(unittest.TestCase):
         first = AIMessage(content="", tool_calls=[{
             "name": "compare_indicators", "args": {"indicator": "population", "areas": ["Carmen", "Balulang"]},
             "id": "fixture-call",
-        }])
+        }], usage_metadata={"input_tokens": 100, "output_tokens": 20, "total_tokens": 120})
         last = AIMessage(content="Compare the figures below as residential context.")
-        with patch.dict(os.environ, {"GEMINI_API_KEY": "fixture"}), patch("agent.controller.model") as model:
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "fixture"}), \
+                patch("agent.controller.model") as model, self.assertLogs("uvicorn.error", level="INFO") as logs:
             model.return_value.invoke.side_effect = [first, last]
             result = self.send("Compare the 2024 population of Carmen and Balulang.")
         self.assertEqual(result["mode"], "gemini")
         self.assertEqual(result["evidence"][0]["sources"][0]["period"], "2024")
         self.assertEqual(model.return_value.invoke.call_count, 2)
+        self.assertEqual(logs.output, [
+            "INFO:uvicorn.error:Chat turn mode=gemini fallback=False tools=compare_indicators "
+            "gemini_input_tokens=100 gemini_output_tokens=20 gemini_calls_with_counts=1/2 "
+            "ollama_input_tokens=0 ollama_output_tokens=0 ollama_calls_with_counts=0/0"
+        ])
 
 
 if __name__ == "__main__":
